@@ -4351,7 +4351,7 @@ document.addEventListener("DOMContentLoaded", function () {
 /////////////////////////
 
 // From: https://stackoverflow.com/a/7557433/323122
-sircl.isElementInView = sircl.isElementInView || function (el) {
+sircl.isElementInView = sircl.isElementInView || function sircl__isElementInView(el) {
     var rect = el.getBoundingClientRect();
     return (
         rect.top >= 0 &&
@@ -4361,58 +4361,9 @@ sircl.isElementInView = sircl.isElementInView || function (el) {
     );
 };
 
-document.addEventListener("DOMContentLoaded", function () {
+// On layout change:
+sircl.__onLayoutChanged = sircl.__onLayoutChanged || function sircl__onLayoutChanged(event) {
 
-    $(window).on("DOMContentLoaded load resize scroll", function () {
-
-        /// <* class="onscrolltop-fade"> Makes the element visible when scrolling down (using a fading animation), hidden when scrolled at top.
-        if ($(this).scrollTop() > 100) {
-            if ($.fn.fadeIn) { // fadeIn/Out is not available in slim version if jQuery
-                $(".onscrolltop-fade").fadeIn(800);
-            }
-            sircl.ext.visible($(".onscrolltop-fade"), true);
-        } else {
-            if ($.fn.fadeOut) { // fadeIn/Out is not available in slim version if jQuery
-                $(".onscrolltop-fade").fadeOut(400);
-            }
-            sircl.ext.visible($(".onscrolltop-fade"), false);
-        }
-
-        /// <* ifinview-load="url"> Loads the given URL and places the result in the element when the element is visible in the view.
-        $("[ifinview-load]").each(function () {
-            if (sircl.isElementInView(this)) {
-                var url = $(this).attr("ifinview-load");
-                $(this).removeAttr("ifinview-load");
-                $(this).load(url);
-            }
-        });
-
-        /// <* ifinview-click="selector"> Clicks the given element when this element is visible in the view.
-        $("[ifinview-click]").each(function () {
-            if (sircl.isElementInView(this)) {
-                var selector$ = $(this).attr("ifinview-click");
-                $(this).removeAttr("ifinview-click");
-                sircl.ext.$select($(this), selector$).each(function () {
-                    this.click();
-                });
-            }
-        });
-    });
-
-    /// <* class="onclick-scrolltop"> If clicked, scrolls the page to top (in slow, animated way).
-    $(document).on("click", ".onclick-scrolltop", function (event) {
-        if ($.fn.animate) { // animate is not available in slim version if jQuery
-            $("body,html").animate({
-                scrollTop: 0
-            }, 500);
-        } else {
-            window.scrollTo(0, 0);
-        }
-        return false;
-    });
-});
-
-$$(function sircl_ext_ifinview_processHandler() {
     /// <* ifinview-load="url"> Loads the given URL and places the result in the element when the element is visible in the view.
     $("[ifinview-load]").each(function () {
         if (sircl.isElementInView(this)) {
@@ -4431,6 +4382,55 @@ $$(function sircl_ext_ifinview_processHandler() {
                 this.click();
             });
         }
+    });
+
+};
+
+// DOMContentLoaded
+$(sircl.__onLayoutChanged);
+
+// Window load, resize and scroll
+$(window).on('load resize scroll', sircl.__onLayoutChanged);
+
+// Scroll on any element in the document
+document.addEventListener('scroll', sircl.__onLayoutChanged, true);
+
+$$(function sircl_ext_ifinview_processHandler() {
+    sircl.__onLayoutChanged(null);
+});
+
+/// ScrollTop:
+/////////////////////////
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    $(window).on("DOMContentLoaded load resize scroll", function () {
+
+        /// <* class="onscrolltop-fade"> Makes the element visible when scrolling down (using a fading animation), hidden when scrolled at top.
+        if ($(this).scrollTop() > 100) {
+            if ($.fn.fadeIn) { // fadeIn/Out is not available in slim version if jQuery
+                $(".onscrolltop-fade").fadeIn(800);
+            }
+            sircl.ext.visible($(".onscrolltop-fade"), true);
+        } else {
+            if ($.fn.fadeOut) { // fadeIn/Out is not available in slim version if jQuery
+                $(".onscrolltop-fade").fadeOut(400);
+            }
+            sircl.ext.visible($(".onscrolltop-fade"), false);
+        }
+
+    });
+
+    /// <* class="onclick-scrolltop"> If clicked, scrolls the page to top (in slow, animated way).
+    $(document).on("click", ".onclick-scrolltop", function (event) {
+        if ($.fn.animate) { // animate is not available in slim version if jQuery
+            $("body,html").animate({
+                scrollTop: 0
+            }, 500);
+        } else {
+            window.scrollTo(0, 0);
+        }
+        return false;
     });
 });
 
@@ -4672,8 +4672,7 @@ document.addEventListener("DOMContentLoaded", function () {
     /// Checkboxes can have a change confirm dialog:
     /// <input type="checkbox" onchange-confirm="Are you sure ?" />
     $(document.body).on("change", "INPUT[onchange-confirm][type='checkbox']", function (event) {
-        var $this = $(this);
-        var confirmMessage = $this.attr("onchange-confirm");
+        var confirmMessage = $(this).attr("onchange-confirm");
         if (confirmMessage) {
             if (!sircl.ext.confirm(this, confirmMessage, event)) {
                 $this.prop("checked", !$this.prop("checked"));
