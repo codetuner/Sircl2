@@ -394,19 +394,24 @@ document.addEventListener("DOMContentLoaded", function () {
     $(document).on("show.bs.tab", "[data-bs-toggle='tab'], [data-bs-toggle='pill']", function (event) {
         // Find target tab:
         var trigger = event.target;
-        var target$;
+        var tabcontent$;
         if (trigger.hasAttribute("data-bs-target")) {
-            target$ = trigger.getAttribute("data-bs-target");
+            tabcontent$ = trigger.getAttribute("data-bs-target");
         } else if (trigger.hasAttribute("href")) {
-            target$ = trigger.getAttribute("href");
+            tabcontent$ = trigger.getAttribute("href");
         } else {
             return;
         }
 
         // If target tab has ifactivetab-load attribute, apply it:
-        if ($(target$).hasAttr("ifactivetab-load")) {
-            $(target$).load($(target$).attr("ifactivetab-load"));
-            $(target$).removeAttr("ifactivetab-load");
+        if ($(tabcontent$).hasAttr("ifactivetab-load")) {
+            var $tabcontent = $(tabcontent$);
+            var href = $(tabcontent$).attr("ifactivetab-load");
+            var target = $tabcontent.attr("target");
+            var $target = (target != null) ? sircl.ext.$select($tabcontent, target) : $tabcontent;
+            var targetMethod = $tabcontent.attr("target-method") || null;
+            sircl._loadUrl($tabcontent, href, $target, targetMethod);
+            $(tabcontent$).removeAttr("ifactivetab-load");
         }
     });
 });
@@ -416,19 +421,24 @@ $$(function sircl_bs5_tabs_processHandler() {
     $(".nav-link.active[data-bs-toggle='tab'], .nav-link.active[data-bs-toggle='pill']").each(function () {
         // Find target tab:
         var trigger = this;
-        var target$;
+        var tabcontent$;
         if (trigger.hasAttribute("data-bs-target")) {
-            target$ = trigger.getAttribute("data-bs-target");
+            tabcontent$ = trigger.getAttribute("data-bs-target");
         } else if (trigger.hasAttribute("href")) {
-            target$ = trigger.getAttribute("href");
+            tabcontent$ = trigger.getAttribute("href");
         } else {
             return;
         }
 
         // If target tab has ifactivetab-load attribute, apply it:
-        if ($(target$).hasAttr("ifactivetab-load")) {
-            $(target$).load($(target$).attr("ifactivetab-load"));
-            $(target$).removeAttr("ifactivetab-load");
+        if ($(tabcontent$).hasAttr("ifactivetab-load")) {
+            var $tabcontent = $(tabcontent$);
+            var href = $(tabcontent$).attr("ifactivetab-load");
+            var target = $tabcontent.attr("target");
+            var $target = (target != null) ? sircl.ext.$select($tabcontent, target) : $tabcontent;
+            var targetMethod = $tabcontent.attr("target-method") || null;
+            sircl._loadUrl($tabcontent, href, $target, targetMethod);
+            $(tabcontent$).removeAttr("ifactivetab-load");
         }
     });
 });
