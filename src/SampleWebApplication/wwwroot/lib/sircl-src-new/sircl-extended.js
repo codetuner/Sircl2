@@ -202,6 +202,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+// Input event-actions:
+////////////////////////
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // <* oninput-filter="selector"> On input, filters the elements matching the given selector.
+    // Example:
+    // <input type="search" oninput-filter="#mytable tr" />
+    $(document).on("input", "*[oninput-filter]", function (event) {
+        sircl.ext.visible(sircl.ext.$select($(this), $(this).attr("oninput-filter")), true, true);
+        const searchInputText = $(this).val().toLowerCase();
+        const targetSelector = $(this).attr("oninput-filter");
+        sircl.ext.$select($(this), targetSelector).each(function () {
+            const text = this.textContent.toLowerCase();
+            sircl.ext.visible($(this), text.includes(searchInputText), false);
+        });
+    });
+
+});
+
+
 // Key event-actions:
 /////////////////////
 
