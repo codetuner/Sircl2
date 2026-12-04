@@ -3060,6 +3060,21 @@ $$(function sircl_ext_onload_processHandler() {
 ////////////////////////
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    // <input class="onchange-eval"> On change, evaluate the value expression.
+    $(document).on("change", "INPUT.onchange-eval", function (event) {
+        const input = event.target;
+        const v = input.value;
+        if (v === '') return;
+        if (!(/^[\d+\-\*\/\., ]*$/).test(v)) return; // no match: nothing is evaluated
+        try {
+            const result = Function('"use strict"; return (' + v.replace(/,/g, '.') + ')')();
+            if (Number.isFinite(result)) input.value = result;
+        } catch (ex) {
+            console.log("Error evaluating '" + v + "': " + ex)
+        }
+    });
+
     // <* onchange-check="selector"> On change, checks the matching checkbox.
     $(document).on("change", "[onchange-check]", function (event) {
         sircl.ext.$select($(this), $(this).attr("onchange-check")).each(function () {
